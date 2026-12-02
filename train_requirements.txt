@@ -1,0 +1,4 @@
+mord
+scikit-learn
+pandas
+numpy
