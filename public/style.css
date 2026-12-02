@@ -220,3 +220,5 @@ legend, .q-label { font-weight: 600; font-size: 1.1rem; padding: 0; margin-botto
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+.brand .author { margin-top: 20px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 0.88rem; color: var(--on-night-soft); }
+.brand .author strong { display: block; margin-top: 2px; font-size: 1.05rem; font-weight: 600; color: #fff; }
