@@ -1,98 +1,192 @@
-"""
-Train the Ordinal Logistic Regression used by the web app and export it to
-api/model.json (pure JSON -> the Vercel function needs no ML libraries).
-
-Run:  pip install -r train_requirements.txt
-      python train_model.py
-"""
-import json
-import numpy as np
-import pandas as pd
-from mord import LogisticAT
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score, f1_score, mean_absolute_error
-
-SEED = 42
-TARGET = "Overall_Satisfaction"
-
-# Survey question -> dataset column. The dataset columns are anonymous (AF1, BF3 ...),
-# so this mapping assumes the same order as the questionnaire. Edit it if yours differs.
-ITEM_MAP = {
-    "Q5": "AF1", "Q6": "AF2", "Q9": "AF5",      # Academic
-    "Q10": "BF1", "Q12": "BF3", "Q14": "BF4",   # Behavioral
-    "Q15": "TF1", "Q17": "TF3", "Q18": "TF4",   # Technology
-    "Q20": "MH1", "Q22": "MH3", "Q25": "MH4",   # Mental health (Q20 = stress, negative item)
+{
+  "type": "ordinal_logit",
+  "classes": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "labels": [
+    "Very dissatisfied",
+    "Dissatisfied",
+    "Neutral",
+    "Satisfied",
+    "Very satisfied"
+  ],
+  "features": [
+    "Q5",
+    "Q6",
+    "Q9",
+    "Q10",
+    "Q12",
+    "Q14",
+    "Q15",
+    "Q17",
+    "Q18",
+    "Q20",
+    "Q22",
+    "Q25",
+    "Gender=Female",
+    "Gender=Male",
+    "Gender=Other",
+    "Age_Group=18-20",
+    "Age_Group=21-23",
+    "Age_Group=24-26",
+    "Age_Group=27+",
+    "Study_Year=1st Year",
+    "Study_Year=2nd Year",
+    "Study_Year=3rd Year",
+    "Study_Year=4th Year"
+  ],
+  "likert": [
+    "Q5",
+    "Q6",
+    "Q9",
+    "Q10",
+    "Q12",
+    "Q14",
+    "Q15",
+    "Q17",
+    "Q18",
+    "Q20",
+    "Q22",
+    "Q25"
+  ],
+  "demographics": {
+    "Gender": [
+      "Female",
+      "Male",
+      "Other"
+    ],
+    "Age_Group": [
+      "18-20",
+      "21-23",
+      "24-26",
+      "27+"
+    ],
+    "Study_Year": [
+      "1st Year",
+      "2nd Year",
+      "3rd Year",
+      "4th Year"
+    ]
+  },
+  "groups": {
+    "Academic": [
+      "Q5",
+      "Q6",
+      "Q9"
+    ],
+    "Behavioral": [
+      "Q10",
+      "Q12",
+      "Q14"
+    ],
+    "Technology": [
+      "Q15",
+      "Q17",
+      "Q18"
+    ],
+    "Mental health": [
+      "Q20",
+      "Q22",
+      "Q25"
+    ]
+  },
+  "mean": [
+    2.9158333333333335,
+    2.96,
+    2.970833333333333,
+    2.98,
+    3.0141666666666667,
+    3.0033333333333334,
+    3.0008333333333335,
+    3.0108333333333333,
+    3.0233333333333334,
+    3.0316666666666667,
+    2.9133333333333336,
+    2.966666666666667
+  ],
+  "std": [
+    1.2511658452108667,
+    1.270196835140129,
+    1.2315231648473186,
+    1.244829305567635,
+    1.2465817150200071,
+    1.2523267234321172,
+    1.2311915524762542,
+    1.239240078524828,
+    1.2373852359803805,
+    1.2465942492335758,
+    1.2493287086360507,
+    1.223610322865177
+  ],
+  "coef": [
+    0.4927783873959155,
+    0.32679637510898285,
+    0.48963349760888275,
+    0.4592144792905092,
+    0.4230775832787935,
+    0.2109365567756698,
+    0.3973748625899799,
+    0.22158114142991828,
+    0.17240330572382162,
+    -0.34084193689286585,
+    0.5257018119618287,
+    0.3120915952597659,
+    0.07067154071731341,
+    0.14954947230332602,
+    -0.22022408758333675,
+    0.010286727995804846,
+    0.012055713039877522,
+    -0.08255034121089366,
+    0.06020482561251402,
+    -0.030921485812072654,
+    0.04944206143358813,
+    -0.018806228865027304,
+    0.0002825786808147873
+  ],
+  "theta": [
+    -4.417020029142617,
+    -1.1718123511902077,
+    1.6269945359903994,
+    4.224149921488779
+  ],
+  "metrics": {
+    "test_accuracy": 0.5889,
+    "test_macro_f1": 0.5752,
+    "test_mae": 0.4167,
+    "test_within_one": 0.9944,
+    "n_train": 1020,
+    "n_test": 180
+  },
+  "comparison": [
+    {
+      "name": "Ordinal Logistic Regression",
+      "accuracy": 0.5889,
+      "macro_f1": 0.5752,
+      "within_one": 0.9944,
+      "used_for_prediction": true
+    },
+    {
+      "name": "Logistic Regression",
+      "accuracy": 0.5556,
+      "macro_f1": 0.5741,
+      "within_one": 0.9778
+    },
+    {
+      "name": "Random Forest",
+      "accuracy": 0.5778,
+      "macro_f1": 0.582,
+      "within_one": 0.9667
+    },
+    {
+      "name": "XGBoost",
+      "accuracy": 0.5611,
+      "macro_f1": 0.5621,
+      "within_one": 0.9556
+    }
+  ],
+  "note": "Trained on a synthetic dataset. Not a clinical tool."
 }
-GROUPS = {"Academic": ["Q5", "Q6", "Q9"],
-          "Behavioral": ["Q10", "Q12", "Q14"],
-          "Technology": ["Q15", "Q17", "Q18"],
-          "Mental health": ["Q20", "Q22", "Q25"]}
-LIKERT = [q for g in GROUPS.values() for q in g]
-DEMOGRAPHICS = ["Gender", "Age_Group", "Study_Year"]
-
-df = pd.read_csv("data/Primary_Dataset.csv")
-df = df.rename(columns={v: k for k, v in ITEM_MAP.items()})
-categories = {c: sorted(df[c].unique().tolist()) for c in DEMOGRAPHICS}
-
-def design(frame, mean=None, std=None):
-    num = frame[LIKERT].astype(float).to_numpy()
-    if mean is None:
-        mean, std = num.mean(0), num.std(0)
-    num = (num - mean) / std
-    cols, names = [num], list(LIKERT)
-    for c in DEMOGRAPHICS:
-        for cat in categories[c]:
-            cols.append((frame[c] == cat).astype(float).to_numpy()[:, None])
-            names.append(f"{c}={cat}")
-    return np.hstack(cols), names, mean, std
-
-# 70 / 15 / 15 stratified split (same ratios as the notebook)
-train, temp = train_test_split(df, test_size=0.30, random_state=SEED, stratify=df[TARGET])
-val, test = train_test_split(temp, test_size=0.50, random_state=SEED, stratify=temp[TARGET])
-
-Xtr, names, mean, std = design(train)
-Xva, *_ = design(val, mean, std)
-Xte, *_ = design(test, mean, std)
-
-best = None
-for alpha in [0.01, 0.1, 1, 3, 10]:
-    m = LogisticAT(alpha=alpha).fit(Xtr, train[TARGET])
-    acc = accuracy_score(val[TARGET], m.predict(Xva))
-    if best is None or acc > best[0]:
-        best = (acc, alpha)
-print("best alpha:", best[1], "val acc:", round(best[0], 4))
-
-# metrics on the held-out test set
-m = LogisticAT(alpha=best[1]).fit(np.vstack([Xtr, Xva]), pd.concat([train[TARGET], val[TARGET]]))
-pred = m.predict(Xte)
-metrics = {
-    "test_accuracy": round(accuracy_score(test[TARGET], pred), 4),
-    "test_macro_f1": round(f1_score(test[TARGET], pred, average="macro"), 4),
-    "test_mae": round(mean_absolute_error(test[TARGET], pred), 4),
-    "test_within_one": round(float(np.mean(np.abs(test[TARGET].to_numpy() - pred) <= 1)), 4),
-    "n_train": int(len(train) + len(val)), "n_test": int(len(test)),
-}
-print(metrics)
-
-# final fit on all rows for deployment
-Xall, names, mean, std = design(df)
-final = LogisticAT(alpha=best[1]).fit(Xall, df[TARGET])
-
-model = {
-    "type": "ordinal_logit",
-    "classes": [1, 2, 3, 4, 5],
-    "labels": ["Very dissatisfied", "Dissatisfied", "Neutral", "Satisfied", "Very satisfied"],
-    "features": names,
-    "likert": LIKERT,
-    "demographics": categories,
-    "groups": GROUPS,
-    "mean": mean.tolist(),
-    "std": std.tolist(),
-    "coef": final.coef_.tolist(),
-    "theta": final.theta_.tolist(),
-    "metrics": metrics,
-    "note": "Trained on a synthetic dataset. Not a clinical tool.",
-}
-with open("api/model.json", "w") as f:
-    json.dump(model, f)
-print("saved api/model.json")

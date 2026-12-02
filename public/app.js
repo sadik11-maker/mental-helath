@@ -253,6 +253,23 @@ function renderResult(r) {
       el("span", { class: "chip " + dir, text: signed(d.impact) })));
   });
 
+  // model comparison (accuracy on the same held-out test records)
+  const cmpRows = (r.comparison || []).map((c) => {
+    const fill = el("div", { class: "cmp-fill" + (c.used_for_prediction ? " main" : ""), style: "width:0" });
+    requestAnimationFrame(() => requestAnimationFrame(() => { fill.style.width = c.accuracy * 100 + "%"; }));
+    return el("div", { class: "cmp-row" },
+      el("span", { class: "name", text: c.name }),
+      el("div", { class: "cmp-track" }, fill),
+      el("span", { class: "cmp-val", text: pct(c.accuracy) }),
+      el("span", { class: "cmp-sub", text: `F1 ${c.macro_f1.toFixed(2)} · within one level ${pct(c.within_one)}${c.used_for_prediction ? " · used for your result" : ""}` }));
+  });
+  const compare = cmpRows.length
+    ? el("div", { class: "section" },
+        el("h3", { text: "How other models did" }),
+        el("p", { class: "lead", text: `Accuracy on the same ${r.model.n_test} held-out records. Only the highlighted model produced your result.` }),
+        el("div", { class: "cmp" }, cmpRows))
+    : null;
+
   const m = r.model;
   const wellbeing = r.groups.find((g) => g.group === "Mental health");
   const care = wellbeing && wellbeing.impact < -1
@@ -274,6 +291,7 @@ function renderResult(r) {
       diverge, axis),
     el("div", { class: "section" },
       el("h3", { text: "Answers that mattered most" }), drivers),
+    compare,
     care,
     el("div", { class: "actions" }, again, reset),
     el("p", { class: "fine", text:

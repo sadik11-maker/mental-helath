@@ -110,6 +110,7 @@ def predict(payload):
         "groups": [{**g, "impact": round(g["impact"], 3)} for g in groups],
         "top_items": [{**d, "impact": round(d["impact"], 3)} for d in items],
         "model": {"name": "Ordinal logistic regression", **m["metrics"]},
+        "comparison": m.get("comparison", []),
         "disclaimer": m["note"],
     }
 
