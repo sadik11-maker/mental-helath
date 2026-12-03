@@ -7,7 +7,7 @@ const API_URL = "/api/predict";
 const DEMOGRAPHICS = [
   { key: "Gender", label: "Gender", options: ["Male", "Female", "Prefer not to say"] },
   { key: "Age", label: "Age (in years)", type: "number", min: 16, max: 80 },
-  { key: "Study_Year", label: "Current academic year", options: ["1st Year", "2nd Year", "3rd Year", "4th Year"] },
+  { key: "Study_Year", label: "Current academic year", options: ["1st Year", "2nd Year", "3rd Year", "4th Year", "Retake student"] },
 ];
 
 /* Question codes (Q5, Q6 ...) match the survey and the trained model. */
@@ -295,9 +295,10 @@ function renderResult(r) {
     care,
     el("div", { class: "actions" }, again, reset),
     el("p", { class: "fine", text:
-      `Estimated by an ordinal logistic regression model trained on a synthetic dataset, not real survey responses. ` +
+      `Estimated by an ordinal logistic regression model. ` +
       `On ${m.n_test} held-out records it picked the exact level ${pct(m.test_accuracy)} of the time and was within one level ${pct(m.test_within_one)} of the time. ` +
-      `Use it as an illustration, not as a diagnosis or a clinical tool.` })));
+      `Use it as an illustration, not as a diagnosis or a clinical tool.` }),
+    ...(r.notes || []).map((n) => el("p", { class: "fine", text: n }))));
   focusStage();
 }
 

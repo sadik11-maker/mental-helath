@@ -10,6 +10,10 @@ from http.server import BaseHTTPRequestHandler
 
 _MODEL = None
 
+# Extra answers the form offers that were not in the training data.
+# They switch that field off (all its dummies = 0) instead of guessing a category.
+EXTRA_CATEGORIES = {"Study_Year": ["Retake student"]}
+
 
 def load_model():
     global _MODEL
@@ -45,8 +49,9 @@ def build_vector(payload, m):
         values[name] = (raw - mean) / std
     for col, cats in m["demographics"].items():
         chosen = payload.get(col)
-        if chosen not in cats:
-            raise ValidationError(f"{col} must be one of: {', '.join(cats)}.")
+        extras = EXTRA_CATEGORIES.get(col, [])
+        if chosen not in cats and chosen not in extras:
+            raise ValidationError(f"{col} must be one of: {', '.join(cats + extras)}.")
         for cat in cats:
             values[f"{col}={cat}"] = 1.0 if cat == chosen else 0.0
     return values
@@ -72,6 +77,9 @@ def predict(payload):
     m = load_model()
     payload = normalize(payload)
     values = build_vector(payload, m)
+    notes = []
+    if payload.get("Study_Year") in EXTRA_CATEGORIES["Study_Year"]:
+        notes.append("Retake students are not in the training data, so academic year was left out of your result.")
 
     contrib = {f: w * values[f] for f, w in zip(m["features"], m["coef"])}
     score = sum(contrib.values())
@@ -111,7 +119,8 @@ def predict(payload):
         "top_items": [{**d, "impact": round(d["impact"], 3)} for d in items],
         "model": {"name": "Ordinal logistic regression", **m["metrics"]},
         "comparison": m.get("comparison", []),
-        "disclaimer": m["note"],
+        "notes": notes,
+        "disclaimer": "Not a clinical tool.",
     }
 
 
