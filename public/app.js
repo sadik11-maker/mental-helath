@@ -7,7 +7,7 @@ const API_URL = "/api/predict";
 const DEMOGRAPHICS = [
   { key: "Gender", label: "Gender", options: ["Male", "Female", "Prefer not to say"] },
   { key: "Age", label: "Age (in years)", type: "number", min: 16, max: 80 },
-  { key: "Study_Year", label: "Current academic year", options: ["1st Year", "2nd Year", "3rd Year", "4th Year", "Retina Admission Student"] },
+  { key: "Study_Year", label: "Current academic year", type: "buttons", options: ["1st Year", "2nd Year", "3rd Year", "4th Year", "Retina Admission Student"] },
 ];
 
 /* Question codes (Q5, Q6 ...) match the survey and the trained model. */
@@ -88,8 +88,25 @@ function numberQuestion(d) {
 }
 const validAge = (v) => /^\d+$/.test(String(v)) && +v >= 16 && +v <= 80;
 
+function buttonQuestion(d) {
+  const group = el("div", { class: "choices" });
+  d.options.forEach((o) => {
+    const input = el("input", { type: "radio", name: d.key, value: o });
+    if (answers[d.key] === o) input.checked = true;
+    input.addEventListener("change", () => {
+      answers[d.key] = o;
+      input.closest(".q").classList.remove("missing");
+    });
+    group.append(el("label", {}, input, el("span", { text: o })));
+  });
+  return el("div", { class: "q", "data-key": d.key },
+    el("fieldset", {}, el("legend", { text: d.label }), group,
+      el("span", { class: "q-hint", text: "Choose one option to continue." })));
+}
+
 function profileQuestion(d) {
   if (d.type === "number") return numberQuestion(d);
+  if (d.type === "buttons") return buttonQuestion(d);
   const sel = el("select", { id: d.key, name: d.key, "aria-describedby": d.key + "-hint" });
   sel.append(el("option", { value: "", text: "Choose one" }));
   d.options.forEach((o) => sel.append(el("option", { value: o, text: o })));
@@ -153,6 +170,7 @@ function renderForm() {
   view.append(el("div", { class: "card" },
     el("h2", { text: s.title }), el("p", { class: "lead", text: s.lead }),
     list, el("div", { id: "form-error", role: "alert" }), actions));
+  view.oninput = () => { const box = $("form-error"); if (box) box.replaceChildren(); };
 }
 
 function focusStage() { $("main").focus({ preventScroll: true }); window.scrollTo({ top: 0 }); }
