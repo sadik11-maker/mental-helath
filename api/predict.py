@@ -78,8 +78,6 @@ def predict(payload):
     payload = normalize(payload)
     values = build_vector(payload, m)
     notes = []
-    if payload.get("Study_Year") in EXTRA_CATEGORIES["Study_Year"]:
-        notes.append("Retina Admission Students are not in the training data, so academic year was left out of your result.")
 
     contrib = {f: w * values[f] for f, w in zip(m["features"], m["coef"])}
     score = sum(contrib.values())
