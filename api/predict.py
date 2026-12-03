@@ -12,7 +12,7 @@ _MODEL = None
 
 # Extra answers the form offers that were not in the training data.
 # They switch that field off (all its dummies = 0) instead of guessing a category.
-EXTRA_CATEGORIES = {"Study_Year": ["Retake student"]}
+EXTRA_CATEGORIES = {"Study_Year": ["Retina Admission Student"]}
 
 
 def load_model():
@@ -79,7 +79,7 @@ def predict(payload):
     values = build_vector(payload, m)
     notes = []
     if payload.get("Study_Year") in EXTRA_CATEGORIES["Study_Year"]:
-        notes.append("Retake students are not in the training data, so academic year was left out of your result.")
+        notes.append("Retina Admission Students are not in the training data, so academic year was left out of your result.")
 
     contrib = {f: w * values[f] for f, w in zip(m["features"], m["coef"])}
     score = sum(contrib.values())

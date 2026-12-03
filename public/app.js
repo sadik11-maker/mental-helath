@@ -7,7 +7,7 @@ const API_URL = "/api/predict";
 const DEMOGRAPHICS = [
   { key: "Gender", label: "Gender", options: ["Male", "Female", "Prefer not to say"] },
   { key: "Age", label: "Age (in years)", type: "number", min: 16, max: 80 },
-  { key: "Study_Year", label: "Current academic year", options: ["1st Year", "2nd Year", "3rd Year", "4th Year", "Retake student"] },
+  { key: "Study_Year", label: "Current academic year", options: ["1st Year", "2nd Year", "3rd Year", "4th Year", "Retina Admission Student"] },
 ];
 
 /* Question codes (Q5, Q6 ...) match the survey and the trained model. */
